@@ -1,57 +1,26 @@
-const KKM_SCORE = 70;
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perkalian Pintar - Media Pembelajaran Interaktif</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito untuk tampilan edukatif & ramah anak SD -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-    function isExercisePassed(student, exerciseId) {
-      const rec = student.exercises[exerciseId];
-      return !!(rec && rec.score >= KKM_SCORE);
-    }
-
-    function isExerciseUnlocked(student, exerciseId) {
-      const ex = getMergedExercise(exerciseId);
-      if (!ex) return false;
-
-      const level = LEVELS.find(l => l.id === ex.levelId);
-      if (!level) return false;
-
-      // Cek prasyarat antar tingkat materi
-      if (level.id === 'menengah' && !isLevelCompleted(student, 'dasar')) {
-        return false;
-      }
-      if (level.id === 'lanjutan' && !isLevelCompleted(student, 'menengah')) {
-        return false;
-      }
-
-      // Cek urutan latihan di dalam bagian materi (N.1 -> N.2 -> N.3)
-      const idxInLevel = level.exercises.indexOf(exerciseId);
-      if (idxInLevel <= 0) {
-        return true;
-      }
-      const prevExerciseId = level.exercises[idxInLevel - 1];
-      return isExercisePassed(student, prevExerciseId);
-    }
-
-    function getPrerequisiteLabel(exerciseId) {
-      const ex = getMergedExercise(exerciseId);
-      if (!ex) return 'Latihan sebelumnya';
-      const level = LEVELS.find(l => l.id === ex.levelId);
-      const idxInLevel = level ? level.exercises.indexOf(exerciseId) : 0;
-
-      if (idxInLevel > 0) {
-        return `Latihan ${level.exercises[idxInLevel - 1]}`;
-      }
-      if (level && level.id === 'menengah') {
-        return 'seluruh latihan Materi Dasar (1.1–1.3)';
-      }
-      if (level && level.id === 'lanjutan') {
-        return 'seluruh latihan Materi Menengah (2.1–2.3)';
-      }
-      return 'syarat sebelumnya';
-    }
-
-    function isLevelCompleted(student, levelId) {
-      const level = LEVELS.find(l => l.id === levelId);
-      if (!level) return false;
-      return level.exercises.every(exId => isExercisePassed(student, exId));
-    }
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Nunito"', 'sans-serif'],
+            display: ['"Fredoka"', 'sans-serif'],
+          }
         }
       }
     }
@@ -1325,14 +1294,6 @@ const KKM_SCORE = 70;
     }
 
     function startExercise(exerciseId) {
-      const student = getCurrentStudent();
-      if (!isExerciseUnlocked(student, exerciseId)) {
-        const prereq = getPrerequisiteLabel(exerciseId);
-        showToast(`Latihan ${exerciseId} masih terkunci! Tuntaskan ${prereq} dengan nilai minimal ${KKM_SCORE} terlebih dahulu.`, 'warning');
-        render();
-        return;
-      }
-
       const ex = getMergedExercise(exerciseId);
       if (!ex) return;
 
@@ -1998,35 +1959,23 @@ const KKM_SCORE = 70;
                       ${level.exercises.map(exId => {
                         const ex = getMergedExercise(exId);
                         const rec = student.exercises[exId];
-                        const isPassed = isExercisePassed(student, exId);
-                        const exUnlocked = isExerciseUnlocked(student, exId);
-                        const prereqText = getPrerequisiteLabel(exId);
-
+                        const isPassed = rec && rec.score >= 70;
                         return `
-                          <div class="rounded-2xl border ${!exUnlocked ? 'border-slate-200 bg-slate-100/70' : isPassed ? 'border-emerald-200 bg-emerald-50/40' : 'border-amber-200 bg-amber-50/30'} p-4 flex flex-col justify-between gap-3">
+                          <div class="rounded-2xl border ${isPassed ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-4 flex flex-col justify-between gap-3">
                             <div>
                               <div class="flex items-center justify-between gap-2 mb-1">
                                 <span class="text-xs font-bold text-slate-800">${ex.title.split(':')[0]} (${ex.questions.length} Soal)</span>
-                                ${!exUnlocked
-                                  ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-600 inline-flex items-center gap-1">
-                                      <i class="fa-solid fa-lock"></i> Terkunci
+                                ${rec
+                                  ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isPassed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                      ${isPassed ? 'Tuntas' : 'Belum Tuntas'}
                                      </span>`
-                                  : rec
-                                    ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isPassed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
-                                        ${isPassed ? 'Tuntas (≥70)' : 'Belum Tuntas (<70)'}
-                                       </span>`
-                                    : '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-100 text-blue-700">Siap Dikerjakan</span>'
+                                  : '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500">Belum Dikerjakan</span>'
                                 }
                               </div>
                               <p class="text-xs text-slate-500 line-clamp-1">${ex.typeLabel}</p>
-                              ${!exUnlocked ? `
-                                <p class="text-[11px] font-bold text-slate-500 mt-1.5">
-                                  <i class="fa-solid fa-circle-info mr-1 text-amber-500"></i>Terkunci — Capai KKM ≥ 70 pada ${prereqText} dulu
-                                </p>
-                              ` : ''}
                             </div>
 
-                            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
                               <div class="text-xs">
                                 <span class="text-slate-500">Skor: </span>
                                 <span class="font-bold ${rec ? (isPassed ? 'text-emerald-700' : 'text-rose-600') : 'text-slate-400'}">
@@ -2035,10 +1984,10 @@ const KKM_SCORE = 70;
                                 ${rec ? `<span class="text-[11px] text-slate-400 ml-1">(${formatSecondsReadable(rec.timeSpent)})</span>` : ''}
                               </div>
                               <button
-                                ${!exUnlocked ? 'disabled' : ''}
+                                ${!unlocked ? 'disabled' : ''}
                                 onclick="startExercise('${exId}')"
-                                class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${!exUnlocked ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : isPassed ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'}">
-                                ${!exUnlocked ? '<i class="fa-solid fa-lock mr-1"></i>Terkunci' : isPassed ? 'Latih Lagi' : rec ? 'Ulangi (KKM <70)' : 'Kerjakan'}
+                                class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${!unlocked ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : isPassed ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}">
+                                ${!unlocked ? 'Terkunci' : rec ? 'Latih Lagi' : 'Kerjakan'}
                               </button>
                             </div>
                           </div>
@@ -2113,16 +2062,12 @@ const KKM_SCORE = 70;
                         ${level.exercises.map(exId => {
                           const ex = getMergedExercise(exId);
                           const rec = student.exercises[exId];
-                          const ok = isExercisePassed(student, exId);
-                          const exOpen = isExerciseUnlocked(student, exId);
+                          const ok = rec && rec.score >= 70;
                           return `
-                            <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg ${exOpen ? 'bg-slate-50' : 'bg-slate-100/80 text-slate-400'}">
-                              <span class="font-bold ${exOpen ? 'text-slate-700' : 'text-slate-400'}">
-                                ${!exOpen ? '<i class="fa-solid fa-lock mr-1.5 text-[10px]"></i>' : ''}
-                                ${ex.title.split(':')[0]} (${ex.questions.length} soal)
-                              </span>
-                              <span class="font-bold ${!exOpen ? 'text-slate-400' : ok ? 'text-emerald-600' : rec ? 'text-rose-600' : 'text-slate-500'}">
-                                ${!exOpen ? 'Terkunci' : rec ? `Nilai: ${rec.score} ${ok ? '✓' : '<70'}` : 'Terbuka'}
+                            <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-slate-50">
+                              <span class="font-bold text-slate-700">${ex.title.split(':')[0]} (${ex.questions.length} soal)</span>
+                              <span class="font-bold ${ok ? 'text-emerald-600' : 'text-slate-400'}">
+                                ${rec ? `Nilai: ${rec.score}` : 'Belum'}
                               </span>
                             </div>
                           `;
@@ -2399,36 +2344,20 @@ const KKM_SCORE = 70;
               ${level.exercises.map((exId, idx) => {
                 const ex = getMergedExercise(exId);
                 const rec = student.exercises[exId];
-                const passed = isExercisePassed(student, exId);
-                const exUnlocked = isExerciseUnlocked(student, exId);
-                const prereqText = getPrerequisiteLabel(exId);
-
+                const passed = rec && rec.score >= 70;
                 return `
-                  <div class="rounded-2xl border-2 ${!exUnlocked ? 'border-slate-200 bg-slate-100/80 opacity-80' : passed ? 'border-emerald-300 bg-emerald-50/30' : 'border-amber-200 bg-amber-50/30'} p-5 flex flex-col justify-between gap-4">
+                  <div class="rounded-2xl border-2 ${passed ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200 bg-slate-50/50'} p-5 flex flex-col justify-between gap-4">
                     <div>
                       <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="px-2.5 py-0.5 rounded-lg ${exUnlocked ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-500'} text-xs font-bold">Tahap ${idx + 1} (${ex.questions.length} Soal)</span>
-                        ${!exUnlocked
-                          ? '<span class="text-xs font-bold text-slate-500"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>'
-                          : rec
-                            ? `<span class="text-xs font-bold ${passed ? 'text-emerald-600' : 'text-rose-600'}">Skor: ${rec.score} ${passed ? '(Tuntas)' : '(Belum KKM)'}</span>`
-                            : '<span class="text-xs font-bold text-blue-600">Terbuka</span>'
-                        }
+                        <span class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold">Tahap ${idx + 1} (${ex.questions.length} Soal)</span>
+                        ${rec ? `<span class="text-xs font-bold ${passed ? 'text-emerald-600' : 'text-rose-600'}">Skor: ${rec.score}</span>` : ''}
                       </div>
                       <h3 class="font-bold text-slate-900 text-sm">${ex.title}</h3>
                       <p class="text-xs text-slate-500 mt-1">${ex.typeLabel}</p>
                       ${ex.timeLimit > 0 ? `<span class="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold"><i class="fa-solid fa-clock"></i> Batas Waktu 2 Menit (02:00)</span>` : ''}
-                      ${!exUnlocked ? `
-                        <div class="mt-3 p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-600">
-                          <i class="fa-solid fa-lock text-amber-500 mr-1"></i> Terkunci — Capai KKM ≥ 70 pada ${prereqText} dulu.
-                        </div>
-                      ` : ''}
                     </div>
-                    <button
-                      ${!exUnlocked ? 'disabled' : ''}
-                      onclick="startExercise('${exId}')"
-                      class="w-full py-2.5 px-4 rounded-xl font-bold text-xs transition shadow-sm ${!exUnlocked ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : passed ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}">
-                      ${!exUnlocked ? '<i class="fa-solid fa-lock mr-1"></i>Terkunci — Capai KKM ≥ 70 dulu' : rec ? (passed ? 'Kerjakan Ulang' : 'Ulangi Latihan (Capai KKM ≥ 70)') : 'Mulai Latihan'}
+                    <button onclick="startExercise('${exId}')" class="w-full py-2.5 px-4 rounded-xl ${passed ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition shadow-sm">
+                      ${rec ? 'Kerjakan Ulang' : 'Mulai Latihan'}
                     </button>
                   </div>
                 `;
@@ -2580,27 +2509,25 @@ const KKM_SCORE = 70;
       const student = getCurrentStudent();
       const level = LEVELS.find(l => l.id === ex.levelId);
       const levelCompleted = isLevelCompleted(student, level.id);
-      const canAdvance = res.passed && isExercisePassed(student, res.exerciseId);
 
       const idxInLevel = level.exercises.indexOf(ex.id);
       const nextExId = idxInLevel < level.exercises.length - 1 ? level.exercises[idxInLevel + 1] : null;
-      const nextExUnlocked = nextExId ? isExerciseUnlocked(student, nextExId) : false;
 
       return `
         <div class="max-w-3xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
           <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden text-center">
             <div class="p-8 ${res.passed ? 'bg-gradient-to-br from-emerald-500 to-teal-600' : 'bg-gradient-to-br from-rose-500 to-orange-600'} text-white">
               <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm mx-auto flex items-center justify-center text-3xl mb-4">
-                <i class="fa-solid ${res.passed ? 'fa-medal' : 'fa-lock'}"></i>
+                <i class="fa-solid ${res.passed ? 'fa-medal' : 'fa-rotate-right'}"></i>
               </div>
               <span class="px-3.5 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider">
-                Status: ${res.passed ? 'TUNTAS (SKOR ≥ 70)' : 'BELUM TUNTAS (SKOR < 70)'}
+                Status: ${res.passed ? 'TUNTAS (KKM ≥ 70)' : 'BELUM TUNTAS (KKM < 70)'}
               </span>
               <h1 class="font-display text-3xl sm:text-4xl font-bold mt-3">Nilai Kamu: ${res.score}</h1>
               <p class="text-sm text-white/90 mt-1">
                 ${res.passed
-                  ? 'Selamat! Kamu telah memenuhi KKM minimal 70 dan berhak melanjutkan ke tahap berikutnya.'
-                  : 'Skormu masih di bawah KKM 70. Latihan berikutnya masih TERKUNCI sampai kamu mencapai nilai minimal 70.'}
+                  ? 'Selamat! Kamu berhasil menuntaskan latihan ini dengan sangat baik.'
+                  : 'Jangan menyerah! Pelajari kembali materi dan ulangi latihan untuk mencapai nilai minimal 70.'}
               </p>
             </div>
 
@@ -2615,50 +2542,40 @@ const KKM_SCORE = 70;
                   <span class="font-display text-xl font-bold text-blue-600">${formatSecondsReadable(res.timeSpent)}</span>
                 </div>
                 <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
-                  <span class="text-xs text-slate-500 block">Syarat KKM</span>
-                  <span class="font-display text-xl font-bold text-slate-800">≥ ${KKM_SCORE}</span>
+                  <span class="text-xs text-slate-500 block">Batas Ketuntasan</span>
+                  <span class="font-display text-xl font-bold text-slate-800">70</span>
                 </div>
               </div>
 
-              ${!canAdvance ? `
-                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 text-left text-xs sm:text-sm text-rose-900 space-y-1">
-                  <p class="font-extrabold flex items-center gap-2">
-                    <i class="fa-solid fa-lock text-rose-600"></i>
-                    <span>Latihan Berikutnya Masih Terkunci (Syarat KKM Belum Terpenuhi)</span>
-                  </p>
-                  <p class="text-rose-800 leading-relaxed">
-                    Karena nilai kamu <strong>${res.score}</strong> (di bawah KKM <strong>${KKM_SCORE}</strong>), kamu belum dapat membuka latihan selanjutnya. Silakan <strong>Ulangi Latihan</strong> ini hingga meraih nilai minimal <strong>${KKM_SCORE}</strong>.
-                  </p>
-                </div>
-              ` : levelCompleted ? `
+              ${levelCompleted ? `
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900 font-semibold">
                   <i class="fa-solid fa-unlock-keyhole text-amber-600 mr-1.5"></i>
-                  <strong>Selamat!</strong> Seluruh latihan pada <strong>${level.title}</strong> telah tuntas (KKM ≥ 70). Tahap berikutnya sudah terbuka!
+                  <strong>Selamat!</strong> Seluruh latihan pada <strong>${level.title}</strong> telah tuntas. Tahap berikutnya sudah terbuka!
                 </div>
               ` : ''}
 
               <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                ${!canAdvance ? `
-                  <button onclick="startExercise('${res.exerciseId}')" class="px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                ${!res.passed ? `
+                  <button onclick="startExercise('${res.exerciseId}')" class="px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
                     <i class="fa-solid fa-rotate-right"></i>
-                    <span>Ulangi Latihan (Wajib KKM ≥ 70)</span>
+                    <span>Ulangi Latihan</span>
                   </button>
-                  <button onclick="navigateTo('material-study', { activeLevelId: '${level.id}' })" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+                  <button onclick="navigateTo('material-study', { activeLevelId: '${level.id}' })" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
                     Pelajari Ulang Materi
                   </button>
                 ` : `
-                  ${nextExId && nextExUnlocked ? `
-                    <button onclick="startExercise('${nextExId}')" class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                  ${nextExId ? `
+                    <button onclick="startExercise('${nextExId}')" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
                       <span>Lanjut ke ${getMergedExercise(nextExId).title.split(':')[0]}</span>
                       <i class="fa-solid fa-arrow-right"></i>
                     </button>
                   ` : `
-                    <button onclick="navigateTo('material-menu')" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                    <button onclick="navigateTo('material-menu')" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
                       <span>Lanjut ke Menu Materi / Evaluasi</span>
                       <i class="fa-solid fa-arrow-right"></i>
                     </button>
                   `}
-                  <button onclick="navigateTo('student-dashboard')" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+                  <button onclick="navigateTo('student-dashboard')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
                     Ke Dashboard Siswa
                   </button>
                 `}
